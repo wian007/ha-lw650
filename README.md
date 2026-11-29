@@ -52,6 +52,39 @@ data:
   half: true
 ```
 
+## Op het dashboard
+
+De printer krijgt in Home Assistant een apparaat met invoervelden:
+
+| Veld | Wat het doet |
+|---|---|
+| **Labeltekst** | Bovenste regel, bijvoorbeeld *Ingevroren* |
+| **Extra regel** | Optioneel, bijvoorbeeld *4 porties* |
+| **Stickers** | Hoeveel stickers u nodig hebt |
+| **Twee per label** | Zelfde tekst twee keer met knipstreep (6 stickers = 3 labels) |
+| **Datum op label** | Datum van vandaag erop |
+| **Printen** | Print met de waarden hierboven |
+
+De velden onthouden hun waarde, ook na een herstart. Zet ze op het dashboard
+via Instellingen › Apparaten en diensten › LW650 › het apparaat ›
+*Toevoegen aan dashboard*, of met een kaart zoals deze (met de entiteiten
+zoals Home Assistant ze in het Nederlands aanmaakt):
+
+```yaml
+type: entities
+title: Labelprinter
+entities:
+  - text.lw650_labeltekst
+  - text.lw650_extra_regel
+  - number.lw650_stickers
+  - switch.lw650_twee_per_label
+  - switch.lw650_datum_op_label
+  - type: button
+    entity: button.lw650_printen
+    name: Printen
+    action_name: Print
+```
+
 ## Spraak
 
 - **Assist** (Nederlands): `examples/assist_nl.yaml`. Zeg "print 6 labels

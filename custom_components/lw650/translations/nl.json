@@ -84,5 +84,33 @@
         }
       }
     }
+  },
+  "entity": {
+    "text": {
+      "text": {
+        "name": "Labeltekst"
+      },
+      "extra": {
+        "name": "Extra regel"
+      }
+    },
+    "number": {
+      "quantity": {
+        "name": "Stickers"
+      }
+    },
+    "switch": {
+      "half": {
+        "name": "Twee per label"
+      },
+      "show_date": {
+        "name": "Datum op label"
+      }
+    },
+    "button": {
+      "print": {
+        "name": "Printen"
+      }
+    }
   }
 }

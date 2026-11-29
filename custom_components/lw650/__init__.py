@@ -1,17 +1,18 @@
 """123inkt LW650 label printer over Bluetooth.
 
-Offers the action `lw650.print_label`: text, optional date and extra line,
-two stickers per label (cut in half) or one, and the number of stickers.
+Offers the action `lw650.print_label` (text, optional date and extra line,
+two stickers per label or one, number of stickers) and a device with
+dashboard fields and a Print button that use the same routine.
 """
 from __future__ import annotations
 
 import datetime as dt
-import logging
 
 import voluptuous as vol
-from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
-from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 
@@ -24,24 +25,15 @@ from .const import (
     ATTR_SHOW_DATE,
     ATTR_TEXT,
     CONF_ADDRESS,
-    CONF_CHUNK_DELAY,
-    CONF_CHUNK_SIZE,
-    CONF_DENSITY,
-    CONF_DIRECTION,
-    CONF_GAP,
-    CONF_INVERT,
-    CONF_LABEL_LENGTH,
-    CONF_LABEL_WIDTH,
     CONF_NAME,
     DEFAULT_NAME,
-    DEFAULTS,
     DOMAIN,
     SERVICE_PRINT,
 )
-from .label import LabelSpec, build_job
-from .printer import LW650Printer, PrinterError
+from .printer import LW650Printer
+from .runtime import LW650ConfigEntry, LW650Data, async_print
 
-_LOGGER = logging.getLogger(__name__)
+PLATFORMS = [Platform.BUTTON, Platform.NUMBER, Platform.SWITCH, Platform.TEXT]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -56,20 +48,6 @@ PRINT_SCHEMA = vol.Schema(
         vol.Optional(ATTR_QUANTITY, default=2): vol.All(vol.Coerce(int), vol.Range(min=1, max=100)),
     }
 )
-
-
-def _option(entry: ConfigEntry, key: str):
-    return entry.options.get(key, DEFAULTS[key])
-
-
-def _spec(entry: ConfigEntry) -> LabelSpec:
-    return LabelSpec(
-        width_mm=float(_option(entry, CONF_LABEL_WIDTH)),
-        length_mm=float(_option(entry, CONF_LABEL_LENGTH)),
-        gap_mm=float(_option(entry, CONF_GAP)),
-        density=int(_option(entry, CONF_DENSITY)),
-        direction=int(_option(entry, CONF_DIRECTION)),
-    )
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
@@ -91,37 +69,18 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         else:
             raise ServiceValidationError("Several LW650 printers are set up; choose one with config_entry_id.")
 
-        text: str = call.data[ATTR_TEXT]
-        extra: str = call.data[ATTR_EXTRA]
-        show_date: bool = call.data[ATTR_SHOW_DATE]
         date: dt.date | None = None
-        if show_date:
+        if call.data[ATTR_SHOW_DATE]:
             date = call.data.get(ATTR_DATE) or dt_util.now().date()
-        if not (text.strip() or extra.strip() or date):
-            raise ServiceValidationError("The label is empty: give a text, an extra line or the date.")
-
-        data, labels, _ = await hass.async_add_executor_job(
-            lambda: build_job(
-                text=text,
-                date=date,
-                extra=extra,
-                half=call.data[ATTR_HALF],
-                pieces=call.data[ATTR_QUANTITY],
-                spec=_spec(entry),
-                invert=bool(_option(entry, CONF_INVERT)),
-            )
+        return await async_print(
+            hass,
+            entry,
+            text=call.data[ATTR_TEXT],
+            extra=call.data[ATTR_EXTRA],
+            quantity=call.data[ATTR_QUANTITY],
+            half=call.data[ATTR_HALF],
+            date=date,
         )
-        printer: LW650Printer = entry.runtime_data
-        try:
-            await printer.async_send(
-                data,
-                chunk_size=int(_option(entry, CONF_CHUNK_SIZE)),
-                delay_ms=int(_option(entry, CONF_CHUNK_DELAY)),
-            )
-        except PrinterError as err:
-            raise HomeAssistantError(str(err)) from err
-        _LOGGER.info("Printed %d label(s) on %s", labels, printer.name)
-        return {"labels": labels, "bytes": len(data)}
 
     hass.services.async_register(
         DOMAIN, SERVICE_PRINT, handle_print, schema=PRINT_SCHEMA, supports_response=SupportsResponse.OPTIONAL
@@ -129,17 +88,18 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     return True
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    entry.runtime_data = LW650Printer(
-        hass, entry.data[CONF_ADDRESS].upper(), entry.data.get(CONF_NAME, DEFAULT_NAME)
+async def async_setup_entry(hass: HomeAssistant, entry: LW650ConfigEntry) -> bool:
+    entry.runtime_data = LW650Data(
+        LW650Printer(hass, entry.data[CONF_ADDRESS].upper(), entry.data.get(CONF_NAME, DEFAULT_NAME))
     )
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    return True
+async def async_unload_entry(hass: HomeAssistant, entry: LW650ConfigEntry) -> bool:
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
-async def _async_reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
+async def _async_reload(hass: HomeAssistant, entry: LW650ConfigEntry) -> None:
     await hass.config_entries.async_reload(entry.entry_id)

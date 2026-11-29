@@ -21,7 +21,7 @@ def _no_bluetooth_deps():
     original = Integration.dependencies
 
     def deps(self):
-        return [] if self.domain == DOMAIN else original.fget(self)
+        return [] if self.domain == DOMAIN else self.manifest.get("dependencies", [])
 
     with patch.object(Integration, "dependencies", property(deps)):
         yield
@@ -29,7 +29,7 @@ def _no_bluetooth_deps():
 
 async def _setup(hass: HomeAssistant) -> MockConfigEntry:
     entry = MockConfigEntry(
-        domain=DOMAIN, unique_id="AA:BB:CC:DD:EE:FF", data={"address": "aa:bb:cc:dd:ee:ff", "name": "LW650"}
+        domain=DOMAIN, title="LW650", unique_id="AA:BB:CC:DD:EE:FF", data={"address": "aa:bb:cc:dd:ee:ff", "name": "LW650"}
     )
     entry.add_to_hass(hass)
     assert await async_setup_component(hass, DOMAIN, {})
@@ -62,3 +62,29 @@ async def test_printer_error_becomes_ha_error(hass: HomeAssistant) -> None:
         "custom_components.lw650.printer.LW650Printer.async_send", new=AsyncMock(side_effect=PrinterError("out of range"))
     ), pytest.raises(HomeAssistantError, match="out of range"):
         await hass.services.async_call(DOMAIN, "print_label", {"text": "Soep"}, blocking=True)
+
+
+async def test_dashboard_fields_and_print_button(hass: HomeAssistant) -> None:
+    await _setup(hass)
+    assert hass.states.get("text.lw650_label_text").state == "Ingevroren"
+    assert hass.states.get("number.lw650_stickers").state == "2"
+    assert hass.states.get("switch.lw650_two_per_label").state == "on"
+
+    await hass.services.async_call("text", "set_value", {"entity_id": "text.lw650_label_text", "value": "Soep"}, blocking=True)
+    await hass.services.async_call("number", "set_value", {"entity_id": "number.lw650_stickers", "value": 6}, blocking=True)
+    await hass.services.async_call("switch", "turn_off", {"entity_id": "switch.lw650_two_per_label"}, blocking=True)
+    assert hass.states.get("text.lw650_label_text").state == "Soep"
+
+    with patch("custom_components.lw650.printer.LW650Printer.async_send", new=AsyncMock()) as send:
+        await hass.services.async_call("button", "press", {"entity_id": "button.lw650_print"}, blocking=True)
+    data = send.await_args.args[0]
+    assert data.endswith(b"PRINT 6,1\r\n")  # 6 stickers, one per label
+
+
+async def test_print_button_reports_printer_error(hass: HomeAssistant) -> None:
+    await _setup(hass)
+    with patch(
+        "custom_components.lw650.printer.LW650Printer.async_send", new=AsyncMock(side_effect=PrinterError("out of range"))
+    ), pytest.raises(HomeAssistantError, match="out of range"):
+        await hass.services.async_call("button", "press", {"entity_id": "button.lw650_print"}, blocking=True)
+

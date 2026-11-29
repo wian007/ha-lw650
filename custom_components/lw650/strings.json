@@ -84,5 +84,33 @@
         }
       }
     }
+  },
+  "entity": {
+    "text": {
+      "text": {
+        "name": "Label text"
+      },
+      "extra": {
+        "name": "Extra line"
+      }
+    },
+    "number": {
+      "quantity": {
+        "name": "Stickers"
+      }
+    },
+    "switch": {
+      "half": {
+        "name": "Two per label"
+      },
+      "show_date": {
+        "name": "Date on label"
+      }
+    },
+    "button": {
+      "print": {
+        "name": "Print"
+      }
+    }
   }
 }

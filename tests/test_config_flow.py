@@ -17,7 +17,7 @@ def _no_bluetooth_deps():
     original = Integration.dependencies
 
     def deps(self):
-        return [] if self.domain == DOMAIN else original.fget(self)
+        return [] if self.domain == DOMAIN else self.manifest.get("dependencies", [])
 
     with patch.object(Integration, "dependencies", property(deps)):
         yield
