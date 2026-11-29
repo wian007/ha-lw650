@@ -16,7 +16,14 @@ pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
 @pytest.fixture(autouse=True)
 def _no_bluetooth_deps():
     # bluetooth_adapters needs real hardware; the action itself does not
-    with patch("homeassistant.loader.Integration.dependencies", new_callable=lambda: property(lambda self: [])):
+    from homeassistant.loader import Integration
+
+    original = Integration.dependencies
+
+    def deps(self):
+        return [] if self.domain == DOMAIN else original.fget(self)
+
+    with patch.object(Integration, "dependencies", property(deps)):
         yield
 
 
