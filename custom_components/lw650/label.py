@@ -1,9 +1,8 @@
 """Label rendering and TSPL encoding for the 123inkt LW650.
 
 Pure functions, no Home Assistant imports, so they can be tested on their own.
-The byte layout matches the web page (label-print /ble) that was confirmed on
-the real printer on 29-11-2026: SIZE / GAP / DENSITY / DIRECTION / CLS /
-BITMAP mode 0 (bit 0 = black) / PRINT.
+The byte layout was confirmed on a real LW650: SIZE / GAP / DENSITY /
+DIRECTION / CLS / BITMAP mode 0 (bit 0 = black) / PRINT.
 """
 from __future__ import annotations
 
