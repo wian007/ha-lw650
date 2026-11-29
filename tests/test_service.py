@@ -1,0 +1,57 @@
+"""Service test inside a real (test) Home Assistant, printer transport mocked."""
+from unittest.mock import AsyncMock, patch
+
+import pytest
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.setup import async_setup_component
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.lw650.const import DOMAIN
+from custom_components.lw650.printer import PrinterError
+
+pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
+
+
+@pytest.fixture(autouse=True)
+def _no_bluetooth_deps():
+    # bluetooth_adapters needs real hardware; the action itself does not
+    with patch("homeassistant.loader.Integration.dependencies", new_callable=lambda: property(lambda self: [])):
+        yield
+
+
+async def _setup(hass: HomeAssistant) -> MockConfigEntry:
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id="AA:BB:CC:DD:EE:FF", data={"address": "aa:bb:cc:dd:ee:ff", "name": "LW650"}
+    )
+    entry.add_to_hass(hass)
+    assert await async_setup_component(hass, DOMAIN, {})
+    await hass.async_block_till_done()
+    return entry
+
+
+async def test_print_six_halves_sends_three_labels(hass: HomeAssistant) -> None:
+    await _setup(hass)
+    with patch("custom_components.lw650.printer.LW650Printer.async_send", new=AsyncMock()) as send:
+        result = await hass.services.async_call(
+            DOMAIN, "print_label", {"text": "Ingevroren", "quantity": 6}, blocking=True, return_response=True
+        )
+    assert result["labels"] == 3
+    data = send.await_args.args[0]
+    assert data.startswith(b"SIZE 28 mm,89 mm\r\n")
+    assert data.endswith(b"PRINT 3,1\r\n")
+    assert send.await_args.kwargs == {"chunk_size": 180, "delay_ms": 15}
+
+
+async def test_empty_label_is_refused(hass: HomeAssistant) -> None:
+    await _setup(hass)
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "print_label", {"text": " ", "show_date": False}, blocking=True)
+
+
+async def test_printer_error_becomes_ha_error(hass: HomeAssistant) -> None:
+    await _setup(hass)
+    with patch(
+        "custom_components.lw650.printer.LW650Printer.async_send", new=AsyncMock(side_effect=PrinterError("out of range"))
+    ), pytest.raises(HomeAssistantError, match="out of range"):
+        await hass.services.async_call(DOMAIN, "print_label", {"text": "Soep"}, blocking=True)

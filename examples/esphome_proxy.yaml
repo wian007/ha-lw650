@@ -1,0 +1,32 @@
+# ESPHome Bluetooth-proxy bij de printer (ESP32, geen ESP8266).
+# "active: true" is nodig: zonder kan Home Assistant via de proxy alleen
+# luisteren en niet verbinden om te printen.
+# Pas name, wifi en de board-regel aan.
+
+esphome:
+  name: bt-proxy-labelprinter
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+
+logger:
+
+esp32_ble_tracker:
+  scan_parameters:
+    active: true
+
+bluetooth_proxy:
+  active: true

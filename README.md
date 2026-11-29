@@ -1,0 +1,79 @@
+# LW650 Labelprinter voor Home Assistant
+
+Print labels op de **123inkt LW650** via Bluetooth vanuit Home Assistant: met
+een knop, een automatisering, of met spraak via Assist en Google Assistant.
+
+Bijvoorbeeld vrieslabels: "Ingevroren" en de datum van vandaag, twee per label
+met een knipstreep in het midden (rol 28 × 89 mm).
+
+```
+Ingevroren  ┆  Ingevroren
+29-11-2026  ┆  29-11-2026
+```
+
+## Wat het doet
+
+- Actie **`lw650.print_label`** met de velden `text`, `show_date`, `date`
+  (leeg = vandaag), `extra`, `half` (twee per label) en `quantity` (aantal
+  stickers). Met `half: true` en `quantity: 6` komen er 3 labels uit.
+- Het label wordt in Home Assistant getekend en als TSPL via Bluetooth
+  verstuurd. Dat zijn dezelfde opdrachten als de webpagina `/ble` in
+  label-print. Die zijn op 29-11-2026 op de echte printer getest.
+- Home Assistant maakt per printopdracht verbinding en verbreekt die daarna.
+  De Labelife-app op de telefoon kan de printer dus gewoon blijven gebruiken
+  (alleen niet tegelijk).
+
+## Installeren
+
+1. **Bluetooth-bereik:** Home Assistant moet de printer kunnen bereiken, met
+   zijn eigen Bluetooth of met een ESPHome Bluetooth-proxy met
+   `active: true` bij de printer. Zie `examples/esphome_proxy.yaml`.
+2. **Integratie:** via Instellingen › Marketplace (voorheen HACS) als eigen repository, of kopieer
+   `custom_components/lw650` naar `/config/custom_components/`. Herstart Home
+   Assistant.
+3. **Toevoegen:** Instellingen › Apparaten en diensten › Integratie toevoegen
+   › *LW650 Labelprinter*. Home Assistant vindt de printer zelf (service
+   FEE7), of u vult het Bluetooth-adres in (staat in de Labelife-app of `bluetoothctl devices`).
+4. **Testen:** Ontwikkelaarstools › Acties › `lw650.print_label`.
+
+```yaml
+action: lw650.print_label
+data:
+  text: Ingevroren
+  quantity: 6
+  half: true
+```
+
+## Spraak
+
+- **Assist** (Nederlands): `examples/assist_nl.yaml`. Zeg "print 6 labels
+  ingevroren" of "print 4 vrieslabels soep".
+- **Google Assistant** geeft geen vrije tekst door aan Home Assistant. Gebruik
+  daarom scripts voor vaste labels (`examples/google_scripts.yaml`) en een
+  routine in de Google Home-app: "Hé Google, vrieslabels".
+
+## Instellingen
+
+Via **Configureren** op de integratie: labelmaat, tussenruimte, zwarting,
+printrichting, kleuren omdraaien, Bluetooth-pakketgrootte en pauze per pakket.
+Mislukt een print via een proxy halverwege, verlaag dan de pakketgrootte
+(bijvoorbeeld naar 100) of verhoog de pauze (bijvoorbeeld naar 30 ms).
+
+## Problemen
+
+- *"is not in Bluetooth range"*: Home Assistant ziet de printer niet. Zet de
+  printer aan, sluit de Labelife-app, of zet een proxy dichterbij.
+- *"Could not connect"*: de printer is nog met de telefoon verbonden, of de
+  proxy heeft geen vrije verbinding.
+- Debuglog: `logger: logs: custom_components.lw650: debug`.
+
+## Ontwikkelen
+
+```bash
+uv run --no-project --python 3.13 --with pytest-homeassistant-custom-component \
+  --with bleak-retry-connector --with pillow --with aiousbwatcher --with pyserial \
+  --with habluetooth --with bluetooth-adapters --with bluetooth-auto-recovery \
+  --with dbus-fast pytest -q
+```
+
+Lettertype: DejaVu Sans Bold (vrije licentie, zie `fonts/LICENSE`).

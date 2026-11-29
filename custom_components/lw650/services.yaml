@@ -1,0 +1,40 @@
+print_label:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: lw650
+    text:
+      required: false
+      example: Ingevroren
+      default: Ingevroren
+      selector:
+        text:
+    show_date:
+      required: false
+      default: true
+      selector:
+        boolean:
+    date:
+      required: false
+      selector:
+        date:
+    extra:
+      required: false
+      example: 4 porties
+      selector:
+        text:
+    half:
+      required: false
+      default: true
+      selector:
+        boolean:
+    quantity:
+      required: false
+      default: 2
+      selector:
+        number:
+          min: 1
+          max: 100
+          mode: box

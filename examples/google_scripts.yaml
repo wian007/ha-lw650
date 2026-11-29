@@ -1,0 +1,29 @@
+# Google Assistant geeft geen vrije tekst door aan Home Assistant. Maak daarom
+# scripts voor vaste labels en stel ze bloot aan Google (Nabu Casa:
+# Instellingen > Spraakassistenten > Google Assistant > Entiteiten tonen).
+# Google ziet een script als scène: "Hé Google, activeer vrieslabels".
+# Een routine in de Google Home-app maakt er "Hé Google, vrieslabels" van.
+#
+# Zet dit in scripts.yaml.
+
+vrieslabels:
+  alias: Vrieslabels
+  icon: mdi:snowflake
+  sequence:
+    - action: lw650.print_label
+      data:
+        text: Ingevroren
+        quantity: 6
+        half: true
+  mode: single
+
+vrieslabels_soep:
+  alias: Vrieslabels soep
+  icon: mdi:pot-steam
+  sequence:
+    - action: lw650.print_label
+      data:
+        text: Soep
+        quantity: 2
+        half: true
+  mode: single

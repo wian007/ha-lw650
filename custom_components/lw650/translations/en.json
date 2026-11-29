@@ -1,0 +1,88 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Choose the label printer",
+        "data": {
+          "address": "Printer",
+          "name": "Name"
+        }
+      },
+      "manual": {
+        "title": "Bluetooth address",
+        "description": "Enter the LW650's Bluetooth address, for example AA:BB:CC:DD:EE:FF. Home Assistant does not need to see the printer yet.",
+        "data": {
+          "address": "Bluetooth address",
+          "name": "Name"
+        }
+      },
+      "confirm": {
+        "title": "LW650 found",
+        "description": "Label printer found at {address}. Add it?",
+        "data": {
+          "name": "Name"
+        }
+      }
+    },
+    "error": {
+      "invalid_address": "Not a valid Bluetooth address (AA:BB:CC:DD:EE:FF)."
+    },
+    "abort": {
+      "already_configured": "This printer is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Label roll and connection",
+        "data": {
+          "label_width": "Label width (across the print head)",
+          "label_length": "Label length",
+          "gap": "Gap between labels",
+          "density": "Density (1–15)",
+          "direction": "Print direction",
+          "invert": "Invert (if the label comes out black)",
+          "chunk_size": "Bluetooth packet size",
+          "chunk_delay_ms": "Pause per packet"
+        }
+      }
+    }
+  },
+  "services": {
+    "print_label": {
+      "name": "Print label",
+      "description": "Print labels with text and today's date on the LW650.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Printer",
+          "description": "Only needed with more than one LW650."
+        },
+        "text": {
+          "name": "Text",
+          "description": "Top line, for example Frozen."
+        },
+        "show_date": {
+          "name": "Show date",
+          "description": "Put the date on the label."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Empty = today."
+        },
+        "extra": {
+          "name": "Extra line",
+          "description": "For example 4 portions."
+        },
+        "half": {
+          "name": "Two per label",
+          "description": "Same text twice, with a cut line in the middle."
+        },
+        "quantity": {
+          "name": "Number of stickers",
+          "description": "How many stickers you need. With 'two per label', 6 stickers prints 3 labels."
+        }
+      }
+    }
+  }
+}

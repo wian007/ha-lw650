@@ -1,0 +1,47 @@
+# Spraak met Home Assistant Assist (Nederlands)
+#
+# 1. Zet dit bestand in /config/custom_sentences/nl/lw650.yaml (alleen het
+#    blok onder "custom_sentences" hieronder, zonder die kop).
+# 2. Zet het intent_script-blok in configuration.yaml.
+# 3. Herstart Home Assistant.
+#
+# Zeg daarna bijvoorbeeld:
+#   "print 6 labels ingevroren"
+#   "print 4 vrieslabels soep"
+#   "print een label kip"
+#   "print vrieslabels"            -> 2 stickers "Ingevroren" (1 label)
+
+# ---- /config/custom_sentences/nl/lw650.yaml ----
+custom_sentences:
+  language: "nl"
+  intents:
+    Lw650PrintLabels:
+      data:
+        - sentences:
+            - "print {aantal} [vries]labels [met] {tekst}"
+            - "print [een] [vries]label [met] {tekst}"
+            - "maak {aantal} [vries]labels [met] {tekst}"
+        - sentences:
+            - "print [de] vrieslabels"
+            - "print {aantal} vrieslabels"
+  lists:
+    aantal:
+      range:
+        from: 1
+        to: 50
+    tekst:
+      wildcard: true
+
+# ---- configuration.yaml ----
+intent_script:
+  Lw650PrintLabels:
+    action:
+      - action: lw650.print_label
+        data:
+          text: "{{ (tekst | default('ingevroren')) | trim | capitalize }}"
+          quantity: "{{ aantal | default(2) | int }}"
+          half: true
+    speech:
+      text: >-
+        {% set n = aantal | default(2) | int %}
+        Ik print {{ n }} sticker{{ 's' if n > 1 else '' }} {{ tekst | default('ingevroren') }}.

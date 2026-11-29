@@ -1,0 +1,88 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Kies de labelprinter",
+        "data": {
+          "address": "Printer",
+          "name": "Naam"
+        }
+      },
+      "manual": {
+        "title": "Bluetooth-adres",
+        "description": "Vul het Bluetooth-adres van de LW650 in, bijvoorbeeld AA:BB:CC:DD:EE:FF. Home Assistant hoeft de printer nu nog niet te zien.",
+        "data": {
+          "address": "Bluetooth-adres",
+          "name": "Naam"
+        }
+      },
+      "confirm": {
+        "title": "LW650 gevonden",
+        "description": "Labelprinter gevonden op {address}. Toevoegen?",
+        "data": {
+          "name": "Naam"
+        }
+      }
+    },
+    "error": {
+      "invalid_address": "Dit is geen geldig Bluetooth-adres (AA:BB:CC:DD:EE:FF)."
+    },
+    "abort": {
+      "already_configured": "Deze printer is al toegevoegd."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Labelrol en verbinding",
+        "data": {
+          "label_width": "Labelbreedte (dwars op de printkop)",
+          "label_length": "Labellengte",
+          "gap": "Tussenruimte tussen labels",
+          "density": "Zwarting (1–15)",
+          "direction": "Printrichting",
+          "invert": "Kleuren omdraaien (als het label zwart uitkomt)",
+          "chunk_size": "Bluetooth-pakketgrootte",
+          "chunk_delay_ms": "Pauze per pakket"
+        }
+      }
+    }
+  },
+  "services": {
+    "print_label": {
+      "name": "Label printen",
+      "description": "Print labels met tekst en de datum van vandaag op de LW650.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Printer",
+          "description": "Alleen nodig als er meer dan één LW650 is."
+        },
+        "text": {
+          "name": "Tekst",
+          "description": "Bovenste regel, bijvoorbeeld Ingevroren."
+        },
+        "show_date": {
+          "name": "Datum tonen",
+          "description": "Zet de datum op het label."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Leeg = vandaag."
+        },
+        "extra": {
+          "name": "Extra regel",
+          "description": "Bijvoorbeeld 4 porties."
+        },
+        "half": {
+          "name": "Twee per label",
+          "description": "Zelfde tekst twee keer, met knipstreep in het midden."
+        },
+        "quantity": {
+          "name": "Aantal stickers",
+          "description": "Hoeveel stickers u nodig hebt. Met 'twee per label' print 6 stickers 3 labels."
+        }
+      }
+    }
+  }
+}
