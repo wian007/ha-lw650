@@ -11,7 +11,7 @@ from .runtime import LW650ConfigEntry, async_print
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: LW650ConfigEntry, add: AddEntitiesCallback) -> None:
-    add([LW650PrintButton(entry)])
+    add([LW650PrintButton(entry), LW650FreezerButton(entry)])
 
 
 class LW650PrintButton(LW650Entity, ButtonEntity):
@@ -30,4 +30,28 @@ class LW650PrintButton(LW650Entity, ButtonEntity):
             quantity=form["quantity"],
             half=form["half"],
             date=dt_util.now().date() if form["show_date"] else None,
+        )
+
+
+class LW650FreezerButton(LW650Entity, ButtonEntity):
+    """One press: "Ingevroren" + today's date, two per label.
+
+    Only the number of stickers comes from the Stickers field. A button shows
+    up in Google Assistant as a scene ("Hey Google, activate freezer labels").
+    """
+
+    _attr_icon = "mdi:snowflake"
+
+    def __init__(self, entry: LW650ConfigEntry) -> None:
+        super().__init__(entry, "freezer")
+
+    async def async_press(self) -> None:
+        await async_print(
+            self.hass,
+            self._entry,
+            text="Ingevroren",
+            extra="",
+            quantity=self._data.form["quantity"],
+            half=True,
+            date=dt_util.now().date(),
         )

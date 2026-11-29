@@ -88,3 +88,17 @@ async def test_print_button_reports_printer_error(hass: HomeAssistant) -> None:
     ), pytest.raises(HomeAssistantError, match="out of range"):
         await hass.services.async_call("button", "press", {"entity_id": "button.lw650_print"}, blocking=True)
 
+
+
+async def test_freezer_button_prints_ingevroren_halves(hass: HomeAssistant) -> None:
+    await _setup(hass)
+    await hass.services.async_call("text", "set_value", {"entity_id": "text.lw650_label_text", "value": "Soep"}, blocking=True)
+    await hass.services.async_call("switch", "turn_off", {"entity_id": "switch.lw650_two_per_label"}, blocking=True)
+    await hass.services.async_call("number", "set_value", {"entity_id": "number.lw650_stickers", "value": 6}, blocking=True)
+    with patch("custom_components.lw650.runtime.build_job", wraps=__import__(
+        "custom_components.lw650.label", fromlist=["build_job"]).build_job) as build, patch(
+        "custom_components.lw650.printer.LW650Printer.async_send", new=AsyncMock()) as send:
+        await hass.services.async_call("button", "press", {"entity_id": "button.lw650_freezer_labels"}, blocking=True)
+    kwargs = build.call_args.kwargs
+    assert kwargs["text"] == "Ingevroren" and kwargs["half"] is True and kwargs["date"] is not None
+    assert send.await_args.args[0].endswith(b"PRINT 3,1\r\n")  # 6 stickers, two per label

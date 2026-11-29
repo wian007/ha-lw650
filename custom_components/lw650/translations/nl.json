@@ -110,6 +110,9 @@
     "button": {
       "print": {
         "name": "Printen"
+      },
+      "freezer": {
+        "name": "Vrieslabels"
       }
     }
   }

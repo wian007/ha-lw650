@@ -64,6 +64,7 @@ De printer krijgt in Home Assistant een apparaat met invoervelden:
 | **Twee per label** | Zelfde tekst twee keer met knipstreep (6 stickers = 3 labels) |
 | **Datum op label** | Datum van vandaag erop |
 | **Printen** | Print met de waarden hierboven |
+| **Vrieslabels** | Snelknop: *Ingevroren* + datum, twee per label; alleen het aantal komt uit **Stickers** |
 
 De velden onthouden hun waarde, ook na een herstart. Zet ze op het dashboard
 via Instellingen › Apparaten en diensten › LW650 › het apparaat ›
@@ -89,9 +90,12 @@ entities:
 
 - **Assist** (Nederlands): `examples/assist_nl.yaml`. Zeg "print 6 labels
   ingevroren" of "print 4 vrieslabels soep".
-- **Google Assistant** geeft geen vrije tekst door aan Home Assistant. Gebruik
-  daarom scripts voor vaste labels (`examples/google_scripts.yaml`) en een
-  routine in de Google Home-app: "Hé Google, vrieslabels".
+- **Google Assistant**: geef de knop **Vrieslabels** vrij voor Google
+  (Instellingen › Spraakassistenten › Google Assistant › Entiteiten).
+  Google ziet een knop als scène: "Hé Google, activeer Vrieslabels". Met een
+  routine in de Google Home-app maakt u er "Hé Google, vrieslabels" van.
+  Google geeft geen vrije tekst door; voor andere labels: Assist, of scripts
+  zoals in `examples/google_scripts.yaml`.
 
 ## Instellingen
 

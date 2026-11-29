@@ -110,6 +110,9 @@
     "button": {
       "print": {
         "name": "Print"
+      },
+      "freezer": {
+        "name": "Freezer labels"
       }
     }
   }
