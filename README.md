@@ -11,14 +11,19 @@ Ingevroren  ┆  Ingevroren
 29-11-2026  ┆  29-11-2026
 ```
 
+[![Openen in de Marketplace van uw Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=wian007&repository=ha-lw650&category=integration)
+[![Printer toevoegen in uw Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=lw650)
+
+De eerste knop opent deze repository in de Marketplace (voorheen HACS) van uw
+eigen Home Assistant. De tweede knop start daarna het toevoegen van de printer.
+
 ## Wat het doet
 
 - Actie **`lw650.print_label`** met de velden `text`, `show_date`, `date`
   (leeg = vandaag), `extra`, `half` (twee per label) en `quantity` (aantal
   stickers). Met `half: true` en `quantity: 6` komen er 3 labels uit.
 - Het label wordt in Home Assistant getekend en als TSPL via Bluetooth
-  verstuurd. Dat zijn dezelfde opdrachten als de webpagina `/ble` in
-  label-print. Die zijn op 29-11-2026 op de echte printer getest.
+  verstuurd (SIZE / GAP / BITMAP / PRINT), getest op een echte LW650.
 - Home Assistant maakt per printopdracht verbinding en verbreekt die daarna.
   De Labelife-app op de telefoon kan de printer dus gewoon blijven gebruiken
   (alleen niet tegelijk).
@@ -28,7 +33,8 @@ Ingevroren  ┆  Ingevroren
 1. **Bluetooth-bereik:** Home Assistant moet de printer kunnen bereiken, met
    zijn eigen Bluetooth of met een ESPHome Bluetooth-proxy met
    `active: true` bij de printer. Zie `examples/esphome_proxy.yaml`.
-2. **Integratie:** via Instellingen › Marketplace (voorheen HACS) als eigen repository, of kopieer
+2. **Integratie:** met de eerste knop hierboven, of via Instellingen ›
+   Marketplace (voorheen HACS) als eigen repository, of kopieer
    `custom_components/lw650` naar `/config/custom_components/`. Herstart Home
    Assistant.
 3. **Toevoegen:** Instellingen › Apparaten en diensten › Integratie toevoegen
