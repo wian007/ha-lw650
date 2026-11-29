@@ -1,5 +1,11 @@
 # LW650 Labelprinter voor Home Assistant
 
+[![Openen in de Marketplace van uw Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=wian007&repository=ha-lw650&category=integration)
+[![Printer toevoegen in uw Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=lw650)
+
+De eerste knop opent deze repository in de Marketplace (voorheen HACS) van uw
+eigen Home Assistant. De tweede knop start daarna het toevoegen van de printer.
+
 Print labels op de **123inkt LW650** via Bluetooth vanuit Home Assistant: met
 een knop, een automatisering, of met spraak via Assist en Google Assistant.
 
@@ -10,12 +16,6 @@ met een knipstreep in het midden (rol 28 × 89 mm).
 Ingevroren  ┆  Ingevroren
 29-11-2026  ┆  29-11-2026
 ```
-
-[![Openen in de Marketplace van uw Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=wian007&repository=ha-lw650&category=integration)
-[![Printer toevoegen in uw Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=lw650)
-
-De eerste knop opent deze repository in de Marketplace (voorheen HACS) van uw
-eigen Home Assistant. De tweede knop start daarna het toevoegen van de printer.
 
 ## Wat het doet
 
