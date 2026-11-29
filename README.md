@@ -1,3 +1,5 @@
+<img src="custom_components/lw650/brand/icon@2x.png" alt="" width="112" align="right">
+
 # LW650 Labelprinter voor Home Assistant
 
 [![Openen in de Marketplace van uw Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=wian007&repository=ha-lw650&category=integration)
