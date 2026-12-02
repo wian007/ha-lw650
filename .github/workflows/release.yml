@@ -1,11 +1,18 @@
 # Bij een gepubliceerde release: lw650.zip bouwen en aan de release hangen.
 # De Marketplace (voorheen HACS) installeert uit die ZIP en verwacht
 # hacs.json bovenin de ZIP, naast de bestanden van de integratie.
+# Handmatig opnieuw draaien (als GitHub het release-event mist):
+#   gh workflow run release.yml -f tag=v0.2.2
 name: Release
 
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release-tag, bijvoorbeeld v0.2.2
+        required: true
 
 permissions:
   contents: write
@@ -13,11 +20,15 @@ permissions:
 jobs:
   zip:
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
       - name: Versie in manifest.json zetten
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          version="${TAG#v}"
           jq --arg v "$version" '.version = $v' custom_components/lw650/manifest.json > m.json
           mv m.json custom_components/lw650/manifest.json
       - name: ZIP maken
@@ -28,4 +39,4 @@ jobs:
       - name: ZIP aan de release hangen
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" lw650.zip --clobber
+        run: gh release upload "$TAG" lw650.zip --clobber
