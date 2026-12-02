@@ -25,6 +25,7 @@ from .const import (
     ATTR_SHOW_DATE,
     ATTR_TEXT,
     CONF_ADDRESS,
+    CONF_DEFAULT,
     CONF_NAME,
     DEFAULT_NAME,
     DOMAIN,
@@ -67,7 +68,13 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         elif len(entries) == 1:
             entry = entries[0]
         else:
-            raise ServiceValidationError("Several LW650 printers are set up; choose one with config_entry_id.")
+            defaults = [e for e in entries if e.options.get(CONF_DEFAULT)]
+            if len(defaults) != 1:
+                raise ServiceValidationError(
+                    "Several label printers are set up. Mark one as default printer "
+                    "(Configure on the integration) or choose one with config_entry_id."
+                )
+            entry = defaults[0]
 
         date: dt.date | None = None
         if call.data[ATTR_SHOW_DATE]:

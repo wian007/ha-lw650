@@ -44,7 +44,11 @@
           "direction": "Printrichting",
           "invert": "Kleuren omdraaien (als het label zwart uitkomt)",
           "chunk_size": "Bluetooth-pakketgrootte",
-          "chunk_delay_ms": "Pauze per pakket"
+          "chunk_delay_ms": "Pauze per pakket",
+          "default_printer": "Standaardprinter voor de printactie"
+        },
+        "data_description": {
+          "default_printer": "Deze printer gebruiken als de actie (Assist, scripts, Google) er geen kiest. Er kan maar één standaardprinter zijn."
         }
       }
     }

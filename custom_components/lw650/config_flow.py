@@ -26,6 +26,7 @@ from .const import (
     CONF_ADDRESS,
     CONF_CHUNK_DELAY,
     CONF_CHUNK_SIZE,
+    CONF_DEFAULT,
     CONF_DENSITY,
     CONF_DIRECTION,
     CONF_GAP,
@@ -146,10 +147,18 @@ class LW650OptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             user_input[CONF_DIRECTION] = int(user_input[CONF_DIRECTION])
+            if user_input.get(CONF_DEFAULT):
+                # only one printer can be the default
+                for other in self.hass.config_entries.async_entries(DOMAIN):
+                    if other.entry_id != self.config_entry.entry_id and other.options.get(CONF_DEFAULT):
+                        self.hass.config_entries.async_update_entry(
+                            other, options={**other.options, CONF_DEFAULT: False}
+                        )
             return self.async_create_entry(data=user_input)
         current = {**DEFAULTS, **self.config_entry.options}
         schema = vol.Schema(
             {
+                vol.Required(CONF_DEFAULT, default=current[CONF_DEFAULT]): BooleanSelector(),
                 vol.Required(CONF_LABEL_WIDTH, default=current[CONF_LABEL_WIDTH]): _num(10, 62, 0.5, "mm"),
                 vol.Required(CONF_LABEL_LENGTH, default=current[CONF_LABEL_LENGTH]): _num(10, 200, 0.5, "mm"),
                 vol.Required(CONF_GAP, default=current[CONF_GAP]): _num(0, 10, 0.5, "mm"),

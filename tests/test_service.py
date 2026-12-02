@@ -102,3 +102,44 @@ async def test_freezer_button_prints_ingevroren_halves(hass: HomeAssistant) -> N
     kwargs = build.call_args.kwargs
     assert kwargs["text"] == "Ingevroren" and kwargs["half"] is True and kwargs["date"] is not None
     assert send.await_args.args[0].endswith(b"PRINT 3,1\r\n")  # 6 stickers, two per label
+
+
+async def _two_printers(hass: HomeAssistant, default_on: str | None) -> dict[str, MockConfigEntry]:
+    entries = {}
+    for title, address in (("LW650", "AA:BB:CC:DD:EE:01"), ("LM330d", "AA:BB:CC:DD:EE:02")):
+        options = {"default_printer": True} if title == default_on else {}
+        entry = MockConfigEntry(
+            domain=DOMAIN, title=title, unique_id=address, data={"address": address, "name": title}, options=options
+        )
+        entry.add_to_hass(hass)
+        entries[title] = entry
+    assert await async_setup_component(hass, DOMAIN, {})
+    await hass.async_block_till_done()
+    return entries
+
+
+async def test_two_printers_without_default_is_refused(hass: HomeAssistant) -> None:
+    await _two_printers(hass, None)
+    with pytest.raises(ServiceValidationError, match="default printer"):
+        await hass.services.async_call(DOMAIN, "print_label", {"text": "Soep"}, blocking=True)
+
+
+async def test_action_uses_default_printer(hass: HomeAssistant) -> None:
+    from custom_components.lw650.printer import LW650Printer
+
+    await _two_printers(hass, "LW650")
+    with patch.object(LW650Printer, "async_send", autospec=True) as send:
+        await hass.services.async_call(DOMAIN, "print_label", {"text": "Soep"}, blocking=True)
+    assert send.await_args.args[0].address == "AA:BB:CC:DD:EE:01"
+
+
+async def test_choosing_new_default_clears_old_one(hass: HomeAssistant) -> None:
+    entries = await _two_printers(hass, "LM330d")
+    result = await hass.config_entries.options.async_init(entries["LW650"].entry_id)
+    form = {k.schema: (k.default() if callable(k.default) else k.default) for k in result["data_schema"].schema}
+    form["default_printer"] = True
+    result = await hass.config_entries.options.async_configure(result["flow_id"], form)
+    await hass.async_block_till_done()
+    assert result["type"] == "create_entry", result
+    assert entries["LW650"].options["default_printer"] is True
+    assert entries["LM330d"].options["default_printer"] is False

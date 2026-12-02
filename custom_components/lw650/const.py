@@ -15,6 +15,7 @@ CONF_DIRECTION = "direction"
 CONF_INVERT = "invert"
 CONF_CHUNK_SIZE = "chunk_size"
 CONF_CHUNK_DELAY = "chunk_delay_ms"
+CONF_DEFAULT = "default_printer"
 
 DEFAULT_NAME = "LW650"
 DEFAULTS = {
@@ -26,6 +27,7 @@ DEFAULTS = {
     CONF_INVERT: False,
     CONF_CHUNK_SIZE: 180,
     CONF_CHUNK_DELAY: 15,
+    CONF_DEFAULT: False,
 }
 
 # The LW650 advertises FEE7. Web Bluetooth only exposed these services on the

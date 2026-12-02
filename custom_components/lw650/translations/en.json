@@ -44,7 +44,11 @@
           "direction": "Print direction",
           "invert": "Invert (if the label comes out black)",
           "chunk_size": "Bluetooth packet size",
-          "chunk_delay_ms": "Pause per packet"
+          "chunk_delay_ms": "Pause per packet",
+          "default_printer": "Default printer for the print action"
+        },
+        "data_description": {
+          "default_printer": "Use this printer when the action (Assist, scripts, Google) does not name one. Only one printer can be the default."
         }
       }
     }

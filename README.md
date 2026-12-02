@@ -97,6 +97,16 @@ entities:
   Google geeft geen vrije tekst door; voor andere labels: Assist, of scripts
   zoals in `examples/google_scripts.yaml`.
 
+## Meer dan één printer
+
+Met twee of meer printers in deze integratie weet de actie
+`lw650.print_label` (en dus Assist, scripts en Google) niet vanzelf welke
+printer bedoeld is. Zet daarom bij één printer via **Configureren** de optie
+**Standaardprinter voor de printactie** aan. Kiest u later een andere, dan gaat
+het vinkje bij de vorige vanzelf uit. Met `config_entry_id` in de actie kiest u
+altijd zelf een printer. De knoppen op het dashboard horen al bij hun eigen
+printer.
+
 ## Instellingen
 
 Via **Configureren** op de integratie: labelmaat, tussenruimte, zwarting,
